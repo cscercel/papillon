@@ -1,0 +1,9 @@
+.venv
+.env
+*.db
+*.json
+*.csv
+*.fit
+bin/
+__pycache__/
+.python-version

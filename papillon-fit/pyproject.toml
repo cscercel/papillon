@@ -1,0 +1,24 @@
+[project]
+name = "papillon-fit"
+version = "0.1.0"
+description = "fit files uploader api for papillon"
+readme = "README.md"
+authors = [
+    { name = "Cristian Cercel", email = "cristian.cercel@outlook.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.165.1",
+    "garmin-fit-sdk>=21.223.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
