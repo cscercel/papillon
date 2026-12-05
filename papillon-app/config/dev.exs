@@ -75,4 +75,4 @@ config :swoosh, :api_client, false
 
 config :papillon, :registration_code, "dev-code"
 config :papillon, :upload_code, "mega-secret"
-config :papillon, :fit_url, "http://localhost:8000/api/v1/upload"
+config :papillon, :fit_url, "http://localhost:8000/api/v1/upload/"

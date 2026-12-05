@@ -6,7 +6,7 @@ defmodule Papillon.Accounts do
   import Ecto.Query, warn: false
   alias Papillon.Repo
 
-  alias Papillon.Accounts.{User, UserToken, UserNotifier}
+  alias Papillon.Accounts.{User, UserToken}
 
   ## Database getters
 
@@ -195,23 +195,6 @@ defmodule Papillon.Accounts do
   def get_user_by_session_token(token) do
     {:ok, query} = UserToken.verify_session_token_query(token)
     Repo.one(query)
-  end
-
-  @doc ~S"""
-  Delivers the update email instructions to the given user.
-
-  ## Examples
-
-      iex> deliver_user_update_email_instructions(user, current_email, &url(~p"/users/settings/confirm-email/#{&1}"))
-      {:ok, %{to: ..., body: ...}}
-
-  """
-  def deliver_user_update_email_instructions(%User{} = user, current_email, update_email_url_fun)
-      when is_function(update_email_url_fun, 1) do
-    {encoded_token, user_token} = UserToken.build_email_token(user, "change:#{current_email}")
-
-    Repo.insert!(user_token)
-    UserNotifier.deliver_update_email_instructions(user, update_email_url_fun.(encoded_token))
   end
 
   @doc """

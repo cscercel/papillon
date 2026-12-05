@@ -1,7 +1,7 @@
 defmodule Papillon.Fit do
-  @moduledoc "Client for Fit parsing API in Python."
+  alias Papillon.Accounts.{Scope, User}
 
-  def parse_fit(path, filename) do
+  def parse_fit(%Scope{user: %User{}}, binary, filename) when is_binary(binary) do
     url = Application.fetch_env!(:papillon, :fit_url)
     code = Application.fetch_env!(:papillon, :upload_code)
 
@@ -9,7 +9,7 @@ defmodule Papillon.Fit do
       Req.post(url,
         headers: [{"x-upload-code", code}],
         form_multipart: [
-          file: {File.read!(path), filename: filename, content_type: "application/octet-stream"}
+          file: {binary, filename: filename, content_type: "application/octet-stream"}
         ],
         receive_timeout: 30_000
       )

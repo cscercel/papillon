@@ -54,6 +54,8 @@ defmodule PapillonWeb.Router do
       on_mount: [{PapillonWeb.UserAuth, :require_authenticated}] do
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
+
+      live "/swims/upload", SwimLive.Upload, :new
     end
 
     post "/users/update-password", UserSessionController, :update_password

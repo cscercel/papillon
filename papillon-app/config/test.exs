@@ -42,4 +42,4 @@ config :phoenix,
 
 config :papillon, :registration_code, "test-code"
 config :papillon, :upload_code, "mega-secret"
-config :papillon, :fit_url, "http://localhost:8000/api/v1/test"
+config :papillon, :fit_url, "http://localhost:8000/api/v1/test/"
