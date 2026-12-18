@@ -1,7 +1,6 @@
 from datetime import datetime
 from typing import List, Optional, Dict, Any
 from enum import Enum
-import itertools
 
 from pydantic import BaseModel, ConfigDict, EncodedBytes
 from garmin_fit_sdk import Decoder, Stream
@@ -15,6 +14,10 @@ class SubSport(str, Enum):
     LAP_SWIMMING = "lap_swimming"
 
 
+class Event(str, Enum):
+    LAP = "lap"
+
+
 class Stroke(str, Enum):
     FREESTYLE = "freestyle"
     BREASTSTROKE = "breaststroke"
@@ -22,7 +25,6 @@ class Stroke(str, Enum):
     BUTTERFLY = "butterfly"
     MIXED = "mixed"
     DRILL = "drill"
-    REST = "rest"
 
 
 class BaseValidator(BaseModel):
@@ -56,12 +58,12 @@ class LapMesg(BaseValidator):
     total_distance: float
     sport: Sport
     sub_sport: SubSport
-    swim_stroke: Optional[Stroke] = Stroke.REST
+    swim_stroke: Stroke
     num_lengths: int
     total_elapsed_time: float
     total_calories: int
     avg_swolf: int
-    event: str
+    event: Event
     avg_heart_rate: Optional[int] = None
     max_heart_rate: Optional[int] = None
     avg_cadence: int
@@ -70,28 +72,23 @@ class LapMesg(BaseValidator):
     total_strokes: int
     avg_swimming_cadence: int
     max_swimming_cadence: Optional[int] = None
-
-
-class LapWithRestMesg(BaseValidator):
-    active_lap: LapMesg
-    rest_lap: LapMesg
+    total_rest_time: float  # taken from rest stroke
 
 
 class FitUpload(BaseModel):
     session_mesgs: List[SessionMesg]
-    lap_mesgs: List[LapWithRestMesg]
+    lap_mesgs: List[LapMesg]
 
     @classmethod
     def from_fit_file(cls, bytes: bytearray) -> FitUpload:
         try:
             stream = Stream.from_byte_array(bytes)
-            decoder = Decoder(stream)
 
+            decoder = Decoder(stream)
             if not decoder.is_fit():
                 raise ValueError("invalid fit file.")
 
             messages, errors = decoder.read()
-
             if len(errors) != 0:
                 raise ValueError(f"failed to upload file: {errors}.")
 
@@ -99,18 +96,18 @@ class FitUpload(BaseModel):
             raise ValueError(f"something went wrong: {e}.")
 
         payload = {
-            "session_mesgs": [],
+            "session_mesgs": messages["session_mesgs"],
             "lap_mesgs": [],
         }
 
-        for s in messages["session_mesgs"]:
-            payload["session_mesgs"].append(s)
-
         # Making the hard assumption that active and rest laps are ALWAYS consecutive
         # if not we are in the big poopoo
-        for active_lap, rest_lap in itertools.pairwise(messages["lap_mesgs"]):
-            payload["lap_mesgs"].append(
-                {"active_lap": active_lap, "rest_lap": rest_lap}
-            )
+        for active_lap, rest_lap in zip(
+            messages["lap_mesgs"][::2], messages["lap_mesgs"][1::2]
+        ):
+            # Take time from rest lap and put it into active lap
+            # I don't want to deal with this later...
+            active_lap["total_rest_time"] = rest_lap["total_elapsed_time"]
+            payload["lap_mesgs"].append(active_lap)
 
         return payload
